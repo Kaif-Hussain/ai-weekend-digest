@@ -13,9 +13,9 @@ def build_weekly_ai_pipeline(user_api_key: str) -> SequentialAgent:
     user_client = Client(api_key=user_api_key)
 
     # High-limit lightweight model for search & synthesis
-    scout_model = Gemini(model="gemini-2.5-flash-lite", client=user_client)
+    scout_model = Gemini(model="gemini-3.5-flash-lite", client=user_client)
     # Smarter model called ONLY ONCE per week for final ranking
-    curator_model = Gemini(model="gemini-2.5-flash", client=user_client)
+    curator_model = Gemini(model="gemini-3.5-flash", client=user_client)
 
     scout_agent = Agent(
         name="ai_weekly_scout",
