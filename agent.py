@@ -10,11 +10,6 @@ from google.genai import Client, types
 
 def build_weekly_ai_pipeline(user_api_key: str) -> SequentialAgent:
     """Builds an isolated ADK pipeline using strictly the end-user's Gemini API key."""
-    user_client = Client(
-        api_key=user_api_key,
-        http_options=types.HttpOptions(api_version="v1beta"),
-    )
-
     retry_config = types.HttpRetryOptions(
         attempts=5,
         initial_delay=5.0,
@@ -23,19 +18,23 @@ def build_weekly_ai_pipeline(user_api_key: str) -> SequentialAgent:
         http_status_codes=[429, 500, 503, 504],
     )
 
+    user_client = Client(
+        api_key=user_api_key,
+        http_options=types.HttpOptions(
+            api_version="v1beta",
+            retry_options=retry_config,
+        ),
+    )
+
     # High-limit lightweight model for search & synthesis
     scout_model = Gemini(
         model="gemini-2.5-flash-lite",
         client=user_client,
-        api_version="v1beta",
-        retry_options=retry_config,
     )
     # Smarter model called ONLY ONCE per week for final ranking
     curator_model = Gemini(
         model="gemini-2.5-flash",
         client=user_client,
-        api_version="v1beta",
-        retry_options=retry_config,
     )
 
     scout_agent = Agent(
