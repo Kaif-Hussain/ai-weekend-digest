@@ -55,6 +55,11 @@ async def serve_ui():
     return FileResponse("static/index.html")
 
 
+@app.get("/health")
+async def health_check():
+    return {"status": "ok"}
+
+
 @app.post("/api/subscribe")
 async def subscribe(payload: UserCredentials):
     verify_gemini_key(payload.api_key)
