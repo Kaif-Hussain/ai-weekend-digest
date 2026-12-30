@@ -3,369 +3,542 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Weekend Studio — Google ADK Multi-Agent Digest</title>
+  <title>AI Weekend Studio — Developer Console</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-canvas: #131314;
-      --bg-surface: #1e1f20;
-      --bg-elevated: #282a2c;
-      --border-subtle: #333537;
-      --text-primary: #e3e3e3;
-      --text-secondary: #9aa0a6;
-      --accent-blue: #8ab4f8;
-      --accent-blue-bg: rgba(138, 180, 248, 0.12);
+      --bg-canvas: #090a0b;
+      --bg-panel: #0e1012;
+      --bg-elevated: #14171a;
+      --border-hairline: #1f2328;
+      --border-hover: #2f363d;
+      --text-primary: #f0f3f6;
+      --text-secondary: #8b949e;
+      --neon-green: #00e599;
+      --neon-green-dim: rgba(0, 229, 153, 0.12);
+      --neon-cyan: #38bdf8;
+      --neon-red: #ff5c5c;
+      --neon-amber: #fbbf24;
     }
+
     body {
       background-color: var(--bg-canvas);
       color: var(--text-primary);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-image:
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(0, 229, 153, 0.08), transparent),
+        linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 100% 100%, 32px 32px, 32px 32px;
     }
-    .font-mono-code { font-family: 'JetBrains Mono', monospace; }
-    .studio-card {
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
+
+    .font-mono-code { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
+
+    .neon-card {
+      background: linear-gradient(180deg, rgba(20, 23, 26, 0.92) 0%, rgba(14, 16, 18, 0.96) 100%);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 12px 40px -20px rgba(0, 0, 0, 0.9);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    .studio-input {
-      background-color: var(--bg-canvas);
-      border: 1px solid var(--border-subtle);
+    .neon-card:hover {
+      border-color: var(--border-hover);
+    }
+
+    .neon-input {
+      background-color: #070809;
+      border: 1px solid var(--border-hairline);
       color: var(--text-primary);
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    .studio-input:focus {
+    .neon-input:focus {
       outline: none;
-      border-color: var(--accent-blue);
-      box-shadow: 0 0 0 2px rgba(138, 180, 248, 0.2);
+      border-color: var(--neon-green);
+      box-shadow: 0 0 0 3px rgba(0, 229, 153, 0.14);
     }
-    /* Custom subtle scrollbar */
+
+    .btn-neon-primary {
+      background: var(--neon-green);
+      color: #06120e;
+      box-shadow: 0 0 24px -6px rgba(0, 229, 153, 0.55);
+      transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn-neon-primary:hover:not(:disabled) {
+      filter: brightness(1.08);
+      box-shadow: 0 0 28px -4px rgba(0, 229, 153, 0.75);
+    }
+    .btn-neon-primary:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .btn-neon-primary:disabled,
+    .btn-secondary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: #14171a;
+      border: 1px solid var(--border-hairline);
+      color: var(--text-primary);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: #1a1e23;
+      border-color: #353c45;
+    }
+
+    .kbd-chip {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: #16191d;
+      border: 1px solid #2b3138;
+      color: #8b949e;
+    }
+
+    /* Scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #131314; }
-    ::-webkit-scrollbar-thumb { background: #333537; border-radius: 999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #4a4d50; }
+    ::-webkit-scrollbar-track { background: #090a0b; }
+    ::-webkit-scrollbar-thumb { background: #23282e; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #363d46; }
+
+    /* JSON Syntax Highlight */
+    .json-key { color: #79c0ff; }
+    .json-str { color: #a5d6ff; }
+    .json-num { color: #00e599; }
+    .json-bool { color: #ff7b72; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col overflow-x-hidden selection:bg-[#8ab4f8]/30 selection:text-white">
+<body class="min-h-screen flex flex-col overflow-x-hidden selection:bg-[#00e599]/25 selection:text-white">
 
-  <!-- Top AI Studio App Bar -->
-  <header class="h-14 border-b border-[#333537] bg-[#131314] px-4 flex items-center justify-between sticky top-0 z-30">
+  <!-- Top Neon-Style Developer Bar -->
+  <header class="h-14 border-b border-[#1f2328] bg-[#090a0b]/90 backdrop-blur-md px-4 lg:px-6 flex items-center justify-between sticky top-0 z-30">
     <div class="flex items-center gap-3">
-      <!-- Spark / Gemini Style SVG Icon -->
-      <div class="w-8 h-8 rounded-lg bg-[#8ab4f8]/15 border border-[#8ab4f8]/30 flex items-center justify-center text-[#8ab4f8]">
+      <div class="w-8 h-8 rounded-lg bg-[#00e599]/10 border border-[#00e599]/35 flex items-center justify-center text-[#00e599] shadow-[0_0_18px_-4px_rgba(0,229,153,0.45)]">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/>
+          <path d="M13 2L4.5 13.5H11L10 22L19.5 10.5H13L13 2Z"/>
         </svg>
       </div>
-      <div class="flex items-center gap-2">
-        <span class="font-semibold text-[15px] tracking-tight text-[#e3e3e3]">AI Weekend Studio</span>
-        <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#282a2c] text-[#9aa0a6] border border-[#333537]">
-          ADK v1.0 &bull; BYOK
+      <div class="flex items-center gap-2.5">
+        <span class="font-semibold text-[15px] tracking-tight text-[#f0f3f6]">AI Weekend Studio</span>
+        <span class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-mono-code px-2 py-0.5 rounded-md bg-[#14171a] text-[#8b949e] border border-[#1f2328]">
+          <span class="text-[#00e599]">main</span>
+          <span>&bull;</span>
+          <span>adk-v1beta</span>
         </span>
       </div>
     </div>
 
-    <!-- Right Header Controls -->
     <div class="flex items-center gap-2.5">
+      <div id="serverHealthPill" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#00e599]/10 border border-[#00e599]/25 text-[#00e599] text-[11px] font-mono-code">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#00e599] animate-pulse"></span>
+        <span id="serverHealthText">API: ONLINE</span>
+      </div>
+
       <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener"
-         class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-[#1e1f20] hover:bg-[#282a2c] text-[#8ab4f8] border border-[#333537] transition">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+         class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#14171a] hover:bg-[#1b2025] text-[#f0f3f6] border border-[#24292f] transition">
+        <svg class="w-3.5 h-3.5 text-[#00e599]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
         </svg>
-        Get API Key
+        Get Gemini Key
       </a>
-      <div class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-xs font-medium">
-        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-        Scheduler Active
-      </div>
     </div>
   </header>
 
-  <!-- 3-Pane Google AI Studio Workspace -->
+  <!-- 3-Pane Developer Console -->
   <div class="flex-1 flex flex-col lg:flex-row">
 
-    <!-- Left Navigation Rail -->
-    <aside class="w-full lg:w-56 border-b lg:border-b-0 lg:border-r border-[#333537] bg-[#131314] p-3 flex lg:flex-col justify-between shrink-0">
-      <nav class="flex lg:flex-col gap-1 w-full overflow-x-auto">
-        <button onclick="switchTab('studio')" id="nav-studio"
-          class="flex items-center gap-2.5 px-3 py-2 rounded-full text-xs font-medium bg-[#8ab4f8]/15 text-[#8ab4f8] transition cursor-pointer whitespace-nowrap">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-          </svg>
-          Agent Runner
-        </button>
+    <!-- Left Navigation Sidebar -->
+    <aside class="w-full lg:w-60 border-b lg:border-b-0 lg:border-r border-[#1f2328] bg-[#090a0b]/80 p-3 flex lg:flex-col justify-between shrink-0">
+      <div class="space-y-4 w-full">
+        <div class="hidden lg:block px-2 pt-1">
+          <span class="text-[10px] font-mono-code uppercase tracking-widest text-[#6e7681]">Workspace</span>
+        </div>
 
-        <button onclick="switchTab('architecture')" id="nav-architecture"
-          class="flex items-center gap-2.5 px-3 py-2 rounded-full text-xs font-medium text-[#9aa0a6] hover:bg-[#1e1f20] hover:text-[#e3e3e3] transition cursor-pointer whitespace-nowrap">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h7"/>
-          </svg>
-          Pipeline &amp; Security
-        </button>
+        <nav class="flex lg:flex-col gap-1 w-full overflow-x-auto">
+          <button onclick="switchTab('studio')" id="nav-studio"
+            class="flex items-center justify-between gap-2.5 px-3 py-2 rounded-lg text-xs font-medium bg-[#00e599]/10 text-[#00e599] border border-[#00e599]/25 transition cursor-pointer whitespace-nowrap">
+            <span class="flex items-center gap-2.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+              </svg>
+              Agent Console
+            </span>
+            <span class="hidden lg:inline kbd-chip">1</span>
+          </button>
 
-        <button onclick="switchTab('manage')" id="nav-manage"
-          class="flex items-center gap-2.5 px-3 py-2 rounded-full text-xs font-medium text-[#9aa0a6] hover:bg-[#1e1f20] hover:text-[#e3e3e3] transition cursor-pointer whitespace-nowrap">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-          </svg>
-          Revoke / Unsubscribe
-        </button>
-      </nav>
+          <button onclick="switchTab('architecture')" id="nav-architecture"
+            class="flex items-center justify-between gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[#8b949e] hover:bg-[#14171a] hover:text-[#f0f3f6] border border-transparent transition cursor-pointer whitespace-nowrap">
+            <span class="flex items-center gap-2.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+              </svg>
+              Pipeline &amp; cURL
+            </span>
+            <span class="hidden lg:inline kbd-chip">2</span>
+          </button>
 
-      <div class="hidden lg:block pt-4 border-t border-[#333537] text-[11px] text-[#9aa0a6] space-y-1 px-2">
-        <p class="font-medium text-[#e3e3e3]">Zero-Quota Sharing</p>
-        <p class="leading-relaxed">Each user binds their own Gemini key. Your quota never touches anyone else's runs.</p>
+          <button onclick="switchTab('manage')" id="nav-manage"
+            class="flex items-center justify-between gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[#8b949e] hover:bg-[#14171a] hover:text-[#f0f3f6] border border-transparent transition cursor-pointer whitespace-nowrap">
+            <span class="flex items-center gap-2.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+              </svg>
+              Revoke Key
+            </span>
+            <span class="hidden lg:inline kbd-chip">3</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="hidden lg:block p-3 rounded-xl bg-[#0e1012] border border-[#1f2328] text-[11px] text-[#8b949e] space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="font-medium text-[#f0f3f6]">Zero-Trust BYOK</span>
+          <span class="font-mono-code text-[10px] text-[#00e599]">AES-256</span>
+        </div>
+        <p class="leading-relaxed text-[11px]">
+          Keys are encrypted via Fernet before touching Postgres/SQLite and never shared across users.
+        </p>
       </div>
     </aside>
 
-    <!-- Center Main Studio Workspace -->
-    <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-4xl mx-auto w-full space-y-6">
+    <!-- Center Main Console -->
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full space-y-5">
 
-      <!-- TAB 1: AGENT RUNNER (DEFAULT) -->
-      <div id="tab-studio" class="space-y-6">
+      <!-- TAB 1: AGENT CONSOLE -->
+      <div id="tab-studio" class="space-y-5">
 
-        <!-- System Instructions / Prompt Block (AI Studio Style) -->
-        <section class="studio-card rounded-2xl overflow-hidden">
-          <div class="px-4 py-2.5 border-b border-[#333537] bg-[#18191a] flex items-center justify-between">
+        <!-- Pipeline Spec Banner -->
+        <section class="neon-card rounded-xl overflow-hidden">
+          <div class="px-4 py-2.5 border-b border-[#1f2328] bg-[#0c0e10] flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <span class="text-xs font-semibold uppercase tracking-wider text-[#9aa0a6]">System Instructions &bull; Weekly AI Curator</span>
+              <span class="w-2 h-2 rounded-full bg-[#00e599]"></span>
+              <span class="text-[11px] font-mono-code uppercase tracking-wider text-[#8b949e]">pipeline.spec</span>
             </div>
-            <span class="font-mono-code text-[11px] text-[#8ab4f8]">SequentialAgent(scout &rarr; curator)</span>
+            <span class="font-mono-code text-[11px] text-[#38bdf8]">SequentialAgent(ai_weekly_scout &rarr; weekend_digest_curator)</span>
           </div>
-          <div class="p-4 text-xs sm:text-[13px] text-[#bdc1c6] leading-relaxed font-mono-code bg-[#1e1f20]">
-            1. <span class="text-[#8ab4f8]">ai_weekly_scout</span> searches primary AI labs, GitHub, Hugging Face, and arXiv for the top 6 breakthroughs from the past 7 days.<br/>
-            2. <span class="text-[#81c995]">weekend_digest_curator</span> ranks and dispatches <strong class="text-white">#1 Top Pick on Saturday (09:00)</strong> and <strong class="text-white">#2 Runner-Up on Sunday (09:00)</strong>.
+          <div class="p-4 text-xs leading-relaxed font-mono-code text-[#9ca3af] space-y-1 bg-[#090a0b]/60">
+            <div><span class="text-[#00e599]">01</span> <span class="text-[#f0f3f6]">ai_weekly_scout</span> &mdash; Google Search grounding across labs, GitHub, Hugging Face &amp; arXiv (7d window).</div>
+            <div><span class="text-[#38bdf8]">02</span> <span class="text-[#f0f3f6]">weekend_digest_curator</span> &mdash; Emits structured JSON: <span class="text-[#00e599]">#1 Saturday</span> + <span class="text-[#38bdf8]">#2 Sunday (cached)</span>.</div>
           </div>
         </section>
 
-        <!-- User Credentials & Run Prompt Box -->
-        <section class="studio-card rounded-2xl p-5 sm:p-6 space-y-5 shadow-xl">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-semibold text-[#e3e3e3]">Connect User Credentials (BYOK)</h2>
-            <span class="text-xs text-[#9aa0a6]">AES-256 Encrypted at Rest</span>
+        <!-- Credentials + Command Runner -->
+        <section class="neon-card rounded-xl p-5 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold text-[#f0f3f6]">Connect Credentials &amp; Execute Pipeline</h2>
+              <p class="text-xs text-[#8b949e] mt-0.5">Run a live preview, send a test dispatch, or register for weekend automation.</p>
+            </div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#14171a] border border-[#1f2328] text-[11px] font-mono-code text-[#8b949e]">
+              Press <span class="kbd-chip">Ctrl</span> + <span class="kbd-chip">Enter</span> to Preview
+            </span>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <!-- Email Input -->
             <div>
-              <label class="block text-xs font-medium text-[#9aa0a6] mb-1.5">Recipient Email Address</label>
-              <input id="emailInput" type="email" placeholder="friend@gmail.com"
-                class="studio-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+              <label class="block text-xs font-mono-code text-[#8b949e] mb-1.5">RECIPIENT_EMAIL</label>
+              <input id="emailInput" type="email" placeholder="developer@domain.com" oninput="updateCurlSnippet()"
+                class="neon-input w-full px-3.5 py-2.5 rounded-lg text-sm" />
             </div>
 
-            <!-- API Key Input with Show/Hide Toggle -->
             <div>
               <div class="flex items-center justify-between mb-1.5">
-                <label class="block text-xs font-medium text-[#9aa0a6]">Personal Gemini API Key</label>
+                <label class="block text-xs font-mono-code text-[#8b949e]">GEMINI_API_KEY (BYOK)</label>
                 <button type="button" onclick="toggleKeyVisibility()" id="toggleKeyBtn"
-                  class="text-[11px] text-[#8ab4f8] hover:underline cursor-pointer">Show</button>
+                  class="text-[11px] font-mono-code text-[#00e599] hover:underline cursor-pointer">show()</button>
               </div>
               <input id="apiKeyInput" type="password" placeholder="AIzaSy..."
-                class="studio-input w-full px-3.5 py-2.5 rounded-xl text-sm font-mono-code" />
+                class="neon-input w-full px-3.5 py-2.5 rounded-lg text-sm font-mono-code" />
             </div>
           </div>
 
-          <!-- Studio Action Toolbar -->
-          <div class="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-[#333537]">
+          <!-- Action Toolbar -->
+          <div class="pt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#1f2328]">
             <div class="flex flex-wrap items-center gap-2.5">
-              <!-- Primary Google Blue Pill Button -->
               <button onclick="handleAction('/api/subscribe')" id="btnSubscribe"
-                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#8ab4f8] hover:bg-[#aecbfa] text-[#131314] font-semibold text-xs sm:text-sm transition cursor-pointer shadow-sm">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                class="btn-neon-primary inline-flex items-center gap-2 px-4 py-2 rounded-lg font-semibold text-xs sm:text-sm cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                 </svg>
                 Subscribe Weekly
               </button>
 
-              <!-- Secondary Studio Run Button -->
               <button onclick="handleAction('/api/preview')" id="btnPreview"
-                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#282a2c] hover:bg-[#333537] text-[#e3e3e3] border border-[#3c4043] font-medium text-xs sm:text-sm transition cursor-pointer">
-                <svg class="w-3.5 h-3.5 text-[#8ab4f8]" fill="currentColor" viewBox="0 0 24 24">
+                class="btn-secondary inline-flex items-center gap-2 px-4 py-2 rounded-lg font-medium text-xs sm:text-sm cursor-pointer">
+                <svg class="w-3.5 h-3.5 text-[#00e599]" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M8 5v14l11-7z"/>
                 </svg>
                 Run Preview
               </button>
 
-              <!-- Immediate Test Mail Button -->
               <button onclick="handleAction('/api/test-email-now')" id="btnTestMail"
-                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#282a2c] hover:bg-[#333537] text-[#81c995] border border-[#3c4043] font-medium text-xs sm:text-sm transition cursor-pointer">
+                class="btn-secondary inline-flex items-center gap-2 px-4 py-2 rounded-lg font-medium text-xs sm:text-sm text-[#38bdf8] cursor-pointer">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
                 </svg>
-                Send Test Email Now
+                Send Test Email
               </button>
             </div>
 
-            <span id="runTimer" class="hidden font-mono-code text-xs text-[#8ab4f8]">Running... 0.0s</span>
+            <div class="flex items-center gap-2">
+              <span id="runTimer" class="hidden font-mono-code text-xs text-[#00e599]">0.0s</span>
+            </div>
           </div>
 
-          <!-- Execution Console / Status Output -->
-          <div id="statusBox" class="hidden rounded-xl p-3.5 text-xs sm:text-sm font-mono-code border"></div>
+          <!-- Interactive Developer Terminal / Execution Console -->
+          <div id="consoleWrapper" class="hidden rounded-xl border border-[#1f2328] bg-[#070809] overflow-hidden">
+            <div class="px-3.5 py-2 border-b border-[#1f2328] bg-[#0d0f12] flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#ff5f56]/80"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#ffbd2e]/80"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#27c93f]/80"></span>
+                </div>
+                <span class="font-mono-code text-[11px] text-[#8b949e] ml-1">execution.log</span>
+                <span id="consoleStatusBadge" class="hidden font-mono-code text-[10px] px-2 py-0.5 rounded border"></span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="copyConsoleLogs()" class="font-mono-code text-[11px] text-[#8b949e] hover:text-[#f0f3f6] cursor-pointer">copy_log</button>
+                <button onclick="clearConsole()" class="font-mono-code text-[11px] text-[#8b949e] hover:text-[#f0f3f6] cursor-pointer">clear</button>
+              </div>
+            </div>
+            <div id="consoleLines" class="p-3.5 font-mono-code text-xs space-y-1 max-h-48 overflow-y-auto text-[#c9d1d9]"></div>
+          </div>
+
+          <!-- Developer-Grade Structured Error Diagnostic Panel -->
+          <div id="errorInspector" class="hidden rounded-xl border border-[#ff5c5c]/40 bg-[#160b0d] overflow-hidden">
+            <div class="px-4 py-2.5 border-b border-[#ff5c5c]/25 bg-[#221013] flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span id="errBadge" class="px-2 py-0.5 rounded bg-[#ff5c5c]/20 text-[#ff5c5c] font-mono-code text-[11px] font-semibold border border-[#ff5c5c]/35">
+                  HTTP 500
+                </span>
+                <span id="errTitle" class="text-xs font-semibold text-[#ffd6d6]">Execution Failed</span>
+              </div>
+              <button onclick="copyErrorTrace()" id="copyErrBtn"
+                class="font-mono-code text-[11px] px-2.5 py-1 rounded bg-[#2b1418] hover:bg-[#3a1a20] text-[#ffb3b3] border border-[#ff5c5c]/30 cursor-pointer transition">
+                Copy Trace
+              </button>
+            </div>
+            <div class="p-4 space-y-3">
+              <div id="errHintBox" class="p-3 rounded-lg bg-[#0d0809] border border-[#ff5c5c]/20 text-xs text-[#f0f3f6] leading-relaxed">
+                <span class="font-mono-code text-[#ff5c5c] uppercase text-[10px] tracking-wider block mb-1">Diagnostic Hint</span>
+                <span id="errHintText"></span>
+              </div>
+              <details open class="group">
+                <summary class="cursor-pointer font-mono-code text-[11px] text-[#ff9e9e] hover:text-white select-none">
+                  Raw Payload / Stack Detail
+                </summary>
+                <pre id="errRawTrace" class="mt-2 p-3 rounded-lg bg-[#070809] border border-[#2d1619] font-mono-code text-[11px] text-[#ffb4b4] overflow-x-auto whitespace-pre-wrap break-all"></pre>
+              </details>
+            </div>
+          </div>
         </section>
 
-        <!-- Output Response Cards (Saturday #1 & Sunday #2) -->
+        <!-- Output Response Section (Cards + Raw JSON Switcher) -->
         <section id="previewSection" class="hidden space-y-4">
-          <div class="flex items-center justify-between px-1">
-            <span class="text-xs font-semibold uppercase tracking-wider text-[#9aa0a6]">Model Response &bull; Curated Weekend Output</span>
-            <span class="text-xs text-[#81c995] font-mono-code">200 OK &bull; Valid JSON</span>
+          <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+            <div class="flex items-center gap-2.5">
+              <span class="text-xs font-mono-code uppercase tracking-wider text-[#8b949e]">Response &bull; Curated Digest</span>
+              <span class="px-2 py-0.5 rounded bg-[#00e599]/10 text-[#00e599] border border-[#00e599]/25 text-[11px] font-mono-code">200 OK</span>
+            </div>
+
+            <div class="flex items-center gap-1.5 bg-[#0e1012] p-1 rounded-lg border border-[#1f2328]">
+              <button onclick="setOutputView('cards')" id="viewBtnCards"
+                class="px-2.5 py-1 rounded text-[11px] font-mono-code bg-[#00e599]/15 text-[#00e599] cursor-pointer">
+                Cards
+              </button>
+              <button onclick="setOutputView('json')" id="viewBtnJson"
+                class="px-2.5 py-1 rounded text-[11px] font-mono-code text-[#8b949e] hover:text-[#f0f3f6] cursor-pointer">
+                Raw JSON
+              </button>
+              <button onclick="copyDigestJson()" id="copyJsonBtn"
+                class="px-2.5 py-1 rounded text-[11px] font-mono-code text-[#38bdf8] hover:bg-[#14171a] cursor-pointer">
+                Copy
+              </button>
+            </div>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <!-- Saturday #1 Output -->
-            <article class="studio-card rounded-2xl p-5 flex flex-col justify-between border-t-2 border-t-[#8ab4f8]">
+          <!-- Cards View -->
+          <div id="outputCardsView" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Saturday #1 -->
+            <article class="neon-card rounded-xl p-5 flex flex-col justify-between border-t-2 border-t-[#00e599]">
               <div>
                 <div class="flex items-center justify-between gap-2 mb-3">
-                  <span class="px-2.5 py-0.5 rounded-full bg-[#8ab4f8]/15 text-[#8ab4f8] text-[11px] font-semibold">
-                    SATURDAY &bull; #1 TOP PICK
+                  <span class="px-2.5 py-0.5 rounded-md bg-[#00e599]/12 text-[#00e599] border border-[#00e599]/25 text-[11px] font-mono-code font-semibold">
+                    SATURDAY &bull; #1 PICK
                   </span>
-                  <span id="satCat" class="font-mono-code text-[11px] text-[#9aa0a6]"></span>
+                  <span id="satCat" class="font-mono-code text-[11px] text-[#8b949e]"></span>
                 </div>
                 <h3 id="satTitle" class="text-base sm:text-lg font-semibold text-white mb-2 leading-snug"></h3>
-                <p id="satSummary" class="text-xs sm:text-sm text-[#bdc1c6] leading-relaxed mb-4"></p>
+                <p id="satSummary" class="text-xs sm:text-sm text-[#b0b8c1] leading-relaxed mb-4"></p>
 
                 <div class="space-y-2.5 mb-4">
-                  <div class="p-3 rounded-xl bg-[#131314] border border-[#333537]">
-                    <span class="block text-[10px] font-bold uppercase tracking-wider text-[#8ab4f8] mb-1">Why It Matters</span>
-                    <p id="satWhy" class="text-xs text-[#e3e3e3] leading-relaxed"></p>
+                  <div class="p-3 rounded-lg bg-[#090a0b] border border-[#1f2328]">
+                    <span class="block text-[10px] font-mono-code uppercase tracking-wider text-[#00e599] mb-1">why_it_matters</span>
+                    <p id="satWhy" class="text-xs text-[#e6edf3] leading-relaxed"></p>
                   </div>
-                  <div class="p-3 rounded-xl bg-[#131314] border border-[#333537]">
-                    <span class="block text-[10px] font-bold uppercase tracking-wider text-[#81c995] mb-1">Quick Start</span>
-                    <p id="satStart" class="text-xs text-[#e3e3e3] font-mono-code leading-relaxed"></p>
+                  <div class="p-3 rounded-lg bg-[#090a0b] border border-[#1f2328]">
+                    <span class="block text-[10px] font-mono-code uppercase tracking-wider text-[#38bdf8] mb-1">quick_start</span>
+                    <p id="satStart" class="text-xs text-[#e6edf3] font-mono-code leading-relaxed"></p>
                   </div>
                 </div>
               </div>
 
               <a id="satLink" href="#" target="_blank" rel="noopener"
-                 class="inline-flex items-center gap-1 text-xs font-medium text-[#8ab4f8] hover:underline pt-2 border-t border-[#333537]">
-                Inspect Official Source &nearr;
+                 class="inline-flex items-center gap-1 text-xs font-mono-code text-[#00e599] hover:underline pt-2.5 border-t border-[#1f2328]">
+                open_source() &nearr;
               </a>
             </article>
 
-            <!-- Sunday #2 Output -->
-            <article class="studio-card rounded-2xl p-5 flex flex-col justify-between border-t-2 border-t-[#81c995]">
+            <!-- Sunday #2 -->
+            <article class="neon-card rounded-xl p-5 flex flex-col justify-between border-t-2 border-t-[#38bdf8]">
               <div>
                 <div class="flex items-center justify-between gap-2 mb-3">
-                  <span class="px-2.5 py-0.5 rounded-full bg-[#81c995]/15 text-[#81c995] text-[11px] font-semibold">
-                    SUNDAY &bull; #2 RUNNER-UP
+                  <span class="px-2.5 py-0.5 rounded-md bg-[#38bdf8]/12 text-[#38bdf8] border border-[#38bdf8]/25 text-[11px] font-mono-code font-semibold">
+                    SUNDAY &bull; #2 CACHED
                   </span>
-                  <span id="sunCat" class="font-mono-code text-[11px] text-[#9aa0a6]"></span>
+                  <span id="sunCat" class="font-mono-code text-[11px] text-[#8b949e]"></span>
                 </div>
                 <h3 id="sunTitle" class="text-base sm:text-lg font-semibold text-white mb-2 leading-snug"></h3>
-                <p id="sunSummary" class="text-xs sm:text-sm text-[#bdc1c6] leading-relaxed mb-4"></p>
+                <p id="sunSummary" class="text-xs sm:text-sm text-[#b0b8c1] leading-relaxed mb-4"></p>
 
                 <div class="space-y-2.5 mb-4">
-                  <div class="p-3 rounded-xl bg-[#131314] border border-[#333537]">
-                    <span class="block text-[10px] font-bold uppercase tracking-wider text-[#8ab4f8] mb-1">Why It Matters</span>
-                    <p id="sunWhy" class="text-xs text-[#e3e3e3] leading-relaxed"></p>
+                  <div class="p-3 rounded-lg bg-[#090a0b] border border-[#1f2328]">
+                    <span class="block text-[10px] font-mono-code uppercase tracking-wider text-[#00e599] mb-1">why_it_matters</span>
+                    <p id="sunWhy" class="text-xs text-[#e6edf3] leading-relaxed"></p>
                   </div>
-                  <div class="p-3 rounded-xl bg-[#131314] border border-[#333537]">
-                    <span class="block text-[10px] font-bold uppercase tracking-wider text-[#81c995] mb-1">Quick Start</span>
-                    <p id="sunStart" class="text-xs text-[#e3e3e3] font-mono-code leading-relaxed"></p>
+                  <div class="p-3 rounded-lg bg-[#090a0b] border border-[#1f2328]">
+                    <span class="block text-[10px] font-mono-code uppercase tracking-wider text-[#38bdf8] mb-1">quick_start</span>
+                    <p id="sunStart" class="text-xs text-[#e6edf3] font-mono-code leading-relaxed"></p>
                   </div>
                 </div>
               </div>
 
               <a id="sunLink" href="#" target="_blank" rel="noopener"
-                 class="inline-flex items-center gap-1 text-xs font-medium text-[#8ab4f8] hover:underline pt-2 border-t border-[#333537]">
-                Inspect Official Source &nearr;
+                 class="inline-flex items-center gap-1 text-xs font-mono-code text-[#38bdf8] hover:underline pt-2.5 border-t border-[#1f2328]">
+                open_source() &nearr;
               </a>
             </article>
+          </div>
+
+          <!-- Raw JSON View -->
+          <div id="outputJsonView" class="hidden neon-card rounded-xl p-4 bg-[#070809]">
+            <pre id="rawJsonCode" class="font-mono-code text-xs leading-relaxed overflow-x-auto"></pre>
           </div>
         </section>
       </div>
 
-      <!-- TAB 2: ARCHITECTURE & SECURITY -->
-      <div id="tab-architecture" class="hidden space-y-4">
-        <div class="studio-card rounded-2xl p-6 space-y-4">
-          <h2 class="text-base font-semibold text-white">How Your API Key &amp; Quota Are Protected</h2>
-          <p class="text-sm text-[#bdc1c6] leading-relaxed">
-            This studio uses a strict <strong>Bring Your Own Key (BYOK)</strong> multi-agent architecture built on Google ADK. No shared server API key exists.
+      <!-- TAB 2: PIPELINE & CURL -->
+      <div id="tab-architecture" class="hidden space-y-5">
+        <div class="neon-card rounded-xl p-6 space-y-4">
+          <h2 class="text-base font-semibold text-white">Architecture &amp; Zero-Trust BYOK</h2>
+          <p class="text-sm text-[#9ca3af] leading-relaxed">
+            Every subscriber binds their own Gemini API key. No shared server key exists, and keys are encrypted at rest with <span class="font-mono-code text-[#00e599]">Fernet AES-256</span>.
           </p>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-            <div class="p-4 rounded-xl bg-[#131314] border border-[#333537]">
-              <div class="text-xs font-semibold text-[#8ab4f8] mb-1">1. AES-256 Encryption</div>
-              <p class="text-xs text-[#9aa0a6] leading-relaxed">Your Gemini key is encrypted with Fernet symmetric encryption before touching SQLite.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+            <div class="p-4 rounded-xl bg-[#090a0b] border border-[#1f2328]">
+              <div class="font-mono-code text-xs font-semibold text-[#00e599] mb-1">01. Neon Postgres + SQLite</div>
+              <p class="text-xs text-[#8b949e] leading-relaxed">Persists encrypted keys &amp; Sunday cache in PostgreSQL when <code class="text-[#f0f3f6]">DATABASE_URL</code> is set.</p>
             </div>
-            <div class="p-4 rounded-xl bg-[#131314] border border-[#333537]">
-              <div class="text-xs font-semibold text-[#81c995] mb-1">2. Single Saturday Run</div>
-              <p class="text-xs text-[#9aa0a6] leading-relaxed">Agents run once on Saturday morning. Pick #2 is cached locally so Sunday uses 0 API calls.</p>
+            <div class="p-4 rounded-xl bg-[#090a0b] border border-[#1f2328]">
+              <div class="font-mono-code text-xs font-semibold text-[#38bdf8] mb-1">02. ADK v1beta + Retry</div>
+              <p class="text-xs text-[#8b949e] leading-relaxed">Uses <code class="text-[#f0f3f6]">HttpRetryOptions</code> with exponential backoff on <code class="text-[#f0f3f6]">429</code> and <code class="text-[#f0f3f6]">503</code>.</p>
             </div>
-            <div class="p-4 rounded-xl bg-[#131314] border border-[#333537]">
-              <div class="text-xs font-semibold text-[#f28b82] mb-1">3. Instant Wipe</div>
-              <p class="text-xs text-[#9aa0a6] leading-relaxed">Unsubscribing permanently deletes your email row and encrypted key from the database.</p>
+            <div class="p-4 rounded-xl bg-[#090a0b] border border-[#1f2328]">
+              <div class="font-mono-code text-xs font-semibold text-[#ff5c5c] mb-1">03. Brevo HTTPS Mailer</div>
+              <p class="text-xs text-[#8b949e] leading-relaxed">Delivers HTML newsletters over port <code class="text-[#f0f3f6]">443</code> so cloud SMTP blocks never affect delivery.</p>
             </div>
           </div>
         </div>
+
+        <!-- Live cURL Generator -->
+        <div class="neon-card rounded-xl p-6 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-semibold text-white">API Request Snippet (<span class="font-mono-code text-[#00e599]">cURL</span>)</h3>
+            <button onclick="copyCurl()" id="copyCurlBtn" class="font-mono-code text-xs text-[#00e599] hover:underline cursor-pointer">Copy cURL</button>
+          </div>
+          <pre id="curlSnippet" class="p-4 rounded-xl bg-[#070809] border border-[#1f2328] font-mono-code text-xs text-[#c9d1d9] overflow-x-auto"></pre>
+        </div>
       </div>
 
-      <!-- TAB 3: UNSUBSCRIBE / REVOKE -->
+      <!-- TAB 3: REVOKE / UNSUBSCRIBE -->
       <div id="tab-manage" class="hidden space-y-4">
-        <div class="studio-card rounded-2xl p-6 space-y-4">
-          <h2 class="text-base font-semibold text-white">Unsubscribe &amp; Delete Encrypted API Key</h2>
-          <p class="text-sm text-[#bdc1c6]">
-            Enter the email address you registered with to immediately remove your schedule and permanently wipe your encrypted Gemini key.
+        <div class="neon-card rounded-xl p-6 space-y-4">
+          <h2 class="text-base font-semibold text-white">Unsubscribe &amp; Wipe Encrypted API Key</h2>
+          <p class="text-sm text-[#9ca3af]">
+            Enter your registered email to immediately delete your row, encrypted Gemini key, and cached Sunday digest.
           </p>
           <div class="flex flex-col sm:flex-row gap-3 max-w-lg">
-            <input id="unsubEmailInput" type="email" placeholder="friend@gmail.com"
-              class="studio-input flex-1 px-3.5 py-2.5 rounded-xl text-sm" />
+            <input id="unsubEmailInput" type="email" placeholder="developer@domain.com"
+              class="neon-input flex-1 px-3.5 py-2.5 rounded-lg text-sm" />
             <button onclick="handleUnsubscribe()"
-              class="px-5 py-2.5 rounded-full bg-[#f28b82]/15 hover:bg-[#f28b82]/25 text-[#f28b82] border border-[#f28b82]/30 font-semibold text-xs sm:text-sm transition cursor-pointer">
+              class="px-5 py-2.5 rounded-lg bg-[#ff5c5c]/15 hover:bg-[#ff5c5c]/25 text-[#ff5c5c] border border-[#ff5c5c]/35 font-semibold text-xs sm:text-sm transition cursor-pointer">
               Delete My Data
             </button>
           </div>
-          <div id="unsubStatusBox" class="hidden rounded-xl p-3.5 text-xs font-mono-code border"></div>
+          <div id="unsubStatusBox" class="hidden rounded-lg p-3.5 text-xs font-mono-code border"></div>
         </div>
       </div>
 
     </main>
 
-    <!-- Right Run Settings Inspector Panel (Signature Google AI Studio Look) -->
-    <aside class="w-full lg:w-72 border-t lg:border-t-0 lg:border-l border-[#333537] bg-[#131314] p-4 space-y-5 shrink-0">
+    <!-- Right Runtime Telemetry & Settings Panel -->
+    <aside class="w-full lg:w-72 border-t lg:border-t-0 lg:border-l border-[#1f2328] bg-[#090a0b]/80 p-4 space-y-5 shrink-0">
       <div>
-        <h3 class="text-xs font-semibold uppercase tracking-wider text-[#9aa0a6] mb-3">Run Settings</h3>
-
-        <div class="space-y-3">
-          <div class="p-3 rounded-xl bg-[#1e1f20] border border-[#333537]">
-            <div class="text-[11px] text-[#9aa0a6]">Scout Agent Model</div>
-            <div class="font-mono-code text-xs text-[#e3e3e3] mt-0.5 flex items-center justify-between">
+        <h3 class="text-[11px] font-mono-code uppercase tracking-wider text-[#6e7681] mb-3">Runtime Config</h3>
+        <div class="space-y-2.5">
+          <div class="p-3 rounded-xl bg-[#0e1012] border border-[#1f2328]">
+            <div class="text-[11px] text-[#8b949e]">Scout Model</div>
+            <div class="font-mono-code text-xs text-[#f0f3f6] mt-1 flex items-center justify-between">
               <span>gemini-2.5-flash-lite</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#282a2c] text-[#81c995]">High RPM</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#00e599]/10 text-[#00e599] border border-[#00e599]/20">Search</span>
             </div>
           </div>
 
-          <div class="p-3 rounded-xl bg-[#1e1f20] border border-[#333537]">
-            <div class="text-[11px] text-[#9aa0a6]">Curator Agent Model</div>
-            <div class="font-mono-code text-xs text-[#e3e3e3] mt-0.5 flex items-center justify-between">
+          <div class="p-3 rounded-xl bg-[#0e1012] border border-[#1f2328]">
+            <div class="text-[11px] text-[#8b949e]">Curator Model</div>
+            <div class="font-mono-code text-xs text-[#f0f3f6] mt-1 flex items-center justify-between">
               <span>gemini-2.5-flash</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#282a2c] text-[#8ab4f8]">1x / week</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#38bdf8]/10 text-[#38bdf8] border border-[#38bdf8]/20">1x / wk</span>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-[#0e1012] border border-[#1f2328]">
+            <div class="text-[11px] text-[#8b949e]">API &amp; Retry Policy</div>
+            <div class="font-mono-code text-[11px] text-[#c9d1d9] mt-1 space-y-0.5">
+              <div class="flex justify-between"><span>api_version</span><span class="text-[#00e599]">v1beta</span></div>
+              <div class="flex justify-between"><span>attempts</span><span class="text-[#38bdf8]">5 (exp backoff)</span></div>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="border-t border-[#333537] pt-4 space-y-3">
-        <h3 class="text-xs font-semibold uppercase tracking-wider text-[#9aa0a6]">Enabled Tools</h3>
-        <div class="flex items-center justify-between p-3 rounded-xl bg-[#1e1f20] border border-[#333537]">
+      <div class="border-t border-[#1f2328] pt-4 space-y-2.5">
+        <h3 class="text-[11px] font-mono-code uppercase tracking-wider text-[#6e7681]">Enabled Tools</h3>
+        <div class="flex items-center justify-between p-3 rounded-xl bg-[#0e1012] border border-[#1f2328]">
           <div>
-            <div class="text-xs font-medium text-[#e3e3e3]">Grounding with Google Search</div>
-            <div class="text-[11px] text-[#9aa0a6]">Live 7-day AI news retrieval</div>
+            <div class="text-xs font-medium text-[#f0f3f6]">google_search</div>
+            <div class="text-[11px] text-[#8b949e]">7-day grounding</div>
           </div>
-          <span class="w-8 h-4 rounded-full bg-[#8ab4f8]/30 flex items-center justify-end p-0.5">
-            <span class="w-3 h-3 rounded-full bg-[#8ab4f8]"></span>
+          <span class="w-8 h-4 rounded-full bg-[#00e599]/25 border border-[#00e599]/40 flex items-center justify-end p-0.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#00e599]"></span>
           </span>
         </div>
       </div>
 
-      <div class="border-t border-[#333537] pt-4 space-y-2 text-xs">
-        <h3 class="text-xs font-semibold uppercase tracking-wider text-[#9aa0a6]">Dispatch Cadence</h3>
-        <div class="flex justify-between text-[#bdc1c6]">
-          <span>Saturday (09:00)</span>
-          <span class="font-mono-code text-[#8ab4f8]">Pick #1</span>
+      <div class="border-t border-[#1f2328] pt-4 space-y-2 text-xs">
+        <h3 class="text-[11px] font-mono-code uppercase tracking-wider text-[#6e7681]">Dispatch Schedule</h3>
+        <div class="flex justify-between text-[#9ca3af]">
+          <span>Saturday 09:00</span>
+          <span class="font-mono-code text-[#00e599]">Pick #1</span>
         </div>
-        <div class="flex justify-between text-[#bdc1c6]">
-          <span>Sunday (09:00)</span>
-          <span class="font-mono-code text-[#81c995]">Pick #2 (Cached)</span>
+        <div class="flex justify-between text-[#9ca3af]">
+          <span>Sunday 09:00</span>
+          <span class="font-mono-code text-[#38bdf8]">Pick #2 (Cached)</span>
         </div>
       </div>
     </aside>
@@ -374,17 +547,49 @@
 
   <script>
     let timerInterval = null;
+    let lastDigest = null;
+    let lastErrorTrace = "";
+    let consoleLogHistory = [];
+
+    // Check /health on load
+    (async function checkHealth() {
+      const pill = document.getElementById("serverHealthPill");
+      const txt = document.getElementById("serverHealthText");
+      try {
+        const res = await fetch("/health");
+        if (res.ok) {
+          txt.textContent = "API: ONLINE";
+        } else {
+          throw new Error("Non-200");
+        }
+      } catch {
+        pill.className = "hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#ff5c5c]/10 border border-[#ff5c5c]/25 text-[#ff5c5c] text-[11px] font-mono-code";
+        txt.textContent = "API: UNREACHABLE";
+      }
+      updateCurlSnippet();
+    })();
+
+    // Keyboard shortcuts: Ctrl+Enter to run preview, 1/2/3 when not typing in inputs
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        e.preventDefault();
+        handleAction("/api/preview");
+        return;
+      }
+      if (["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+      if (e.key === "1") switchTab("studio");
+      if (e.key === "2") switchTab("architecture");
+      if (e.key === "3") switchTab("manage");
+    });
 
     function switchTab(tabName) {
       ["studio", "architecture", "manage"].forEach(name => {
         document.getElementById(`tab-${name}`).classList.toggle("hidden", name !== tabName);
         const btn = document.getElementById(`nav-${name}`);
         if (name === tabName) {
-          btn.classList.add("bg-[#8ab4f8]/15", "text-[#8ab4f8]");
-          btn.classList.remove("text-[#9aa0a6]", "hover:bg-[#1e1f20]");
+          btn.className = "flex items-center justify-between gap-2.5 px-3 py-2 rounded-lg text-xs font-medium bg-[#00e599]/10 text-[#00e599] border border-[#00e599]/25 transition cursor-pointer whitespace-nowrap";
         } else {
-          btn.classList.remove("bg-[#8ab4f8]/15", "text-[#8ab4f8]");
-          btn.classList.add("text-[#9aa0a6]", "hover:bg-[#1e1f20]");
+          btn.className = "flex items-center justify-between gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[#8b949e] hover:bg-[#14171a] hover:text-[#f0f3f6] border border-transparent transition cursor-pointer whitespace-nowrap";
         }
       });
     }
@@ -394,11 +599,17 @@
       const btn = document.getElementById("toggleKeyBtn");
       if (input.type === "password") {
         input.type = "text";
-        btn.textContent = "Hide";
+        btn.textContent = "hide()";
       } else {
         input.type = "password";
-        btn.textContent = "Show";
+        btn.textContent = "show()";
       }
+    }
+
+    function setButtonsDisabled(disabled) {
+      ["btnSubscribe", "btnPreview", "btnTestMail"].forEach(id => {
+        document.getElementById(id).disabled = disabled;
+      });
     }
 
     function startTimer() {
@@ -406,30 +617,174 @@
       const start = performance.now();
       el.classList.remove("hidden");
       timerInterval = setInterval(() => {
-        const elapsed = ((performance.now() - start) / 1000).toFixed(1);
-        el.textContent = `Running... ${elapsed}s`;
+        el.textContent = `${((performance.now() - start) / 1000).toFixed(1)}s`;
       }, 100);
+      return start;
     }
 
-    function stopTimer() {
+    function stopTimer(start) {
       clearInterval(timerInterval);
-      const el = document.getElementById("runTimer");
-      el.textContent = el.textContent.replace("Running...", "Completed in");
+      const total = ((performance.now() - start) / 1000).toFixed(2);
+      document.getElementById("runTimer").textContent = `${total}s`;
+      return total;
     }
 
-    function showStatus(msg, isError = false, boxId = "statusBox") {
-      const box = document.getElementById(boxId);
-      box.className = "rounded-xl p-3.5 text-xs sm:text-sm font-mono-code border " + (
-        isError
-          ? "bg-[#f28b82]/10 text-[#f28b82] border-[#f28b82]/30"
-          : "bg-[#81c995]/10 text-[#81c995] border-[#81c995]/30"
+    function nowStamp() {
+      return new Date().toISOString().split("T")[1].slice(0, 12);
+    }
+
+    function appendLog(msg, tone = "info") {
+      const wrapper = document.getElementById("consoleWrapper");
+      const container = document.getElementById("consoleLines");
+      wrapper.classList.remove("hidden");
+
+      const colorMap = {
+        info: "text-[#8b949e]",
+        cmd: "text-[#38bdf8]",
+        ok: "text-[#00e599]",
+        err: "text-[#ff5c5c]",
+        warn: "text-[#fbbf24]"
+      };
+      const lineText = `[${nowStamp()}] ${msg}`;
+      consoleLogHistory.push(lineText);
+
+      const div = document.createElement("div");
+      div.className = colorMap[tone] || "text-[#c9d1d9]";
+      div.textContent = lineText;
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function setConsoleBadge(label, ok) {
+      const badge = document.getElementById("consoleStatusBadge");
+      badge.classList.remove("hidden");
+      badge.textContent = label;
+      badge.className = "font-mono-code text-[10px] px-2 py-0.5 rounded border " + (
+        ok
+          ? "bg-[#00e599]/10 text-[#00e599] border-[#00e599]/30"
+          : "bg-[#ff5c5c]/10 text-[#ff5c5c] border-[#ff5c5c]/30"
       );
-      box.textContent = msg;
-      box.classList.remove("hidden");
+    }
+
+    function clearConsole() {
+      consoleLogHistory = [];
+      document.getElementById("consoleLines").innerHTML = "";
+      document.getElementById("consoleWrapper").classList.add("hidden");
+      document.getElementById("consoleStatusBadge").classList.add("hidden");
+      document.getElementById("errorInspector").classList.add("hidden");
+    }
+
+    function copyConsoleLogs() {
+      navigator.clipboard.writeText(consoleLogHistory.join("\n"));
+    }
+
+    function diagnoseError(status, detail) {
+      const text = String(detail || "");
+      if (status === 400 && text.toLowerCase().includes("invalid gemini api key")) {
+        return {
+          title: "Invalid Gemini API Key",
+          hint: "Google AI Studio rejected the key during client.models.list(). Verify there are no trailing spaces and that the key is active in aistudio.google.com/app/apikey."
+        };
+      }
+      if (text.includes("429") || text.includes("RESOURCE_EXHAUSTED")) {
+        return {
+          title: "Gemini Quota / Rate Limit Exhausted (429)",
+          hint: "The Google Cloud/AI Studio project tied to this API key hit its free-tier RPM/TPM/RPD limit. Check usage at https://aistudio.google.com/rate-limit or wait ~60s before retrying."
+        };
+      }
+      if (text.includes("503") || text.includes("UNAVAILABLE")) {
+        return {
+          title: "Upstream Gemini Model Overloaded (503)",
+          hint: "Google's Gemini servers are experiencing a temporary demand spike even after 5 automatic backoff retries. Wait 15-30 seconds and run again."
+        };
+      }
+      if (text.includes("404") || text.includes("NOT_FOUND")) {
+        return {
+          title: "Model Not Available for Project (404)",
+          hint: "The configured Gemini model ID is not enabled or accessible for this API key's project."
+        };
+      }
+      if (status === 0) {
+        return {
+          title: "Network / Connection Error",
+          hint: "Could not reach the FastAPI backend. If deployed on Render free tier, the container may still be cold-starting (~30s); retry in a moment."
+        };
+      }
+      return {
+        title: "Unhandled Backend Exception",
+        hint: "Inspect the raw payload below for exact exception details from FastAPI / Google ADK."
+      };
+    }
+
+    function showErrorInspector(status, endpoint, detail) {
+      const diag = diagnoseError(status, detail);
+      const badgeText = status === 0 ? "ERR_NETWORK" : `HTTP ${status}`;
+      document.getElementById("errBadge").textContent = badgeText;
+      document.getElementById("errTitle").textContent = diag.title;
+      document.getElementById("errHintText").textContent = diag.hint;
+
+      const payload = JSON.stringify({
+        timestamp: new Date().toISOString(),
+        endpoint,
+        status: badgeText,
+        detail
+      }, null, 2);
+      lastErrorTrace = payload;
+      document.getElementById("errRawTrace").textContent = payload;
+      document.getElementById("errorInspector").classList.remove("hidden");
+    }
+
+    function copyErrorTrace() {
+      navigator.clipboard.writeText(lastErrorTrace);
+      const btn = document.getElementById("copyErrBtn");
+      btn.textContent = "Copied!";
+      setTimeout(() => { btn.textContent = "Copy Trace"; }, 1500);
+    }
+
+    function syntaxHighlightJson(obj) {
+      const json = JSON.stringify(obj, null, 2)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      return json.replace(
+        /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
+        (match) => {
+          let cls = "json-num";
+          if (/^"/.test(match)) cls = /:$/.test(match) ? "json-key" : "json-str";
+          else if (/true|false/.test(match)) cls = "json-bool";
+          return `<span class="${cls}">${match}</span>`;
+        }
+      );
+    }
+
+    function setOutputView(mode) {
+      const cards = document.getElementById("outputCardsView");
+      const raw = document.getElementById("outputJsonView");
+      const bCards = document.getElementById("viewBtnCards");
+      const bJson = document.getElementById("viewBtnJson");
+      if (mode === "json") {
+        cards.classList.add("hidden");
+        raw.classList.remove("hidden");
+        bJson.className = "px-2.5 py-1 rounded text-[11px] font-mono-code bg-[#00e599]/15 text-[#00e599] cursor-pointer";
+        bCards.className = "px-2.5 py-1 rounded text-[11px] font-mono-code text-[#8b949e] hover:text-[#f0f3f6] cursor-pointer";
+      } else {
+        raw.classList.add("hidden");
+        cards.classList.remove("hidden");
+        bCards.className = "px-2.5 py-1 rounded text-[11px] font-mono-code bg-[#00e599]/15 text-[#00e599] cursor-pointer";
+        bJson.className = "px-2.5 py-1 rounded text-[11px] font-mono-code text-[#8b949e] hover:text-[#f0f3f6] cursor-pointer";
+      }
+    }
+
+    function copyDigestJson() {
+      if (!lastDigest) return;
+      navigator.clipboard.writeText(JSON.stringify(lastDigest, null, 2));
+      const btn = document.getElementById("copyJsonBtn");
+      btn.textContent = "Copied!";
+      setTimeout(() => { btn.textContent = "Copy"; }, 1500);
     }
 
     function renderDigest(digest) {
+      lastDigest = digest;
       const { saturday, sunday } = digest;
+
       document.getElementById("satCat").textContent = saturday.category || "AI";
       document.getElementById("satTitle").textContent = saturday.title;
       document.getElementById("satSummary").textContent = saturday.summary;
@@ -444,6 +799,7 @@
       document.getElementById("sunStart").textContent = sunday.quick_start;
       document.getElementById("sunLink").href = sunday.source_url;
 
+      document.getElementById("rawJsonCode").innerHTML = syntaxHighlightJson(digest);
       document.getElementById("previewSection").classList.remove("hidden");
     }
 
@@ -451,13 +807,23 @@
       const email = document.getElementById("emailInput").value.trim();
       const api_key = document.getElementById("apiKeyInput").value.trim();
 
+      document.getElementById("errorInspector").classList.add("hidden");
+
       if (!email || !api_key) {
-        showStatus("Error: Both email address and Gemini API key are required.", true);
+        appendLog("VALIDATION_ERROR: email and api_key are required", "err");
+        setConsoleBadge("422 CLIENT_VALIDATION", false);
+        showErrorInspector(422, endpoint, "Both RECIPIENT_EMAIL and GEMINI_API_KEY must be provided.");
         return;
       }
 
-      showStatus("Executing Google ADK SequentialAgent (searching & curating top AI news)...", false);
-      startTimer();
+      setButtonsDisabled(true);
+      const start = startTimer();
+      appendLog(`POST ${endpoint} (email=${email})`, "cmd");
+      if (endpoint !== "/api/subscribe") {
+        appendLog("ADK SequentialAgent -> running ai_weekly_scout (google_search) & weekend_digest_curator...", "info");
+      } else {
+        appendLog("Verifying Gemini API key via client.models.list() & encrypting with Fernet...", "info");
+      }
 
       try {
         const res = await fetch(endpoint, {
@@ -466,25 +832,35 @@
           body: JSON.stringify({ email, api_key })
         });
         const data = await res.json();
-        stopTimer();
+        const elapsed = stopTimer(start);
+        setButtonsDisabled(false);
 
         if (!res.ok) {
-          showStatus(`Error ${res.status}: ${data.detail || "Request failed."}`, true);
+          appendLog(`HTTP ${res.status} (${elapsed}s): ${data.detail || "Request failed"}`, "err");
+          setConsoleBadge(`${res.status} ERROR`, false);
+          showErrorInspector(res.status, endpoint, data.detail || data);
           return;
         }
 
-        showStatus(data.message || "Pipeline completed successfully.", false);
+        appendLog(`HTTP 200 OK (${elapsed}s): ${data.message || "Pipeline completed successfully."}`, "ok");
+        setConsoleBadge(`200 OK • ${elapsed}s`, true);
         if (data.digest) renderDigest(data.digest);
       } catch (err) {
-        stopTimer();
-        showStatus("Network Error: Could not reach the FastAPI server.", true);
+        const elapsed = stopTimer(start);
+        setButtonsDisabled(false);
+        appendLog(`ERR_NETWORK (${elapsed}s): ${err.message || "Failed to reach backend"}`, "err");
+        setConsoleBadge("NETWORK_ERR", false);
+        showErrorInspector(0, endpoint, err.message || "Failed to reach FastAPI server.");
       }
     }
 
     async function handleUnsubscribe() {
       const email = (document.getElementById("unsubEmailInput").value || document.getElementById("emailInput").value).trim();
+      const box = document.getElementById("unsubStatusBox");
       if (!email) {
-        showStatus("Please enter the email address to remove.", true, "unsubStatusBox");
+        box.className = "rounded-lg p-3.5 text-xs font-mono-code border bg-[#ff5c5c]/10 text-[#ff5c5c] border-[#ff5c5c]/30";
+        box.textContent = "ERROR: Please enter the email address to wipe.";
+        box.classList.remove("hidden");
         return;
       }
       try {
@@ -494,10 +870,34 @@
           body: JSON.stringify({ email })
         });
         const data = await res.json();
-        showStatus(data.message || data.detail, !res.ok, "unsubStatusBox");
+        box.className = "rounded-lg p-3.5 text-xs font-mono-code border " + (
+          res.ok
+            ? "bg-[#00e599]/10 text-[#00e599] border-[#00e599]/30"
+            : "bg-[#ff5c5c]/10 text-[#ff5c5c] border-[#ff5c5c]/30"
+        );
+        box.textContent = res.ok ? `200 OK: ${data.message}` : `HTTP ${res.status}: ${data.detail}`;
+        box.classList.remove("hidden");
       } catch (err) {
-        showStatus("Network Error while contacting server.", true, "unsubStatusBox");
+        box.className = "rounded-lg p-3.5 text-xs font-mono-code border bg-[#ff5c5c]/10 text-[#ff5c5c] border-[#ff5c5c]/30";
+        box.textContent = "ERR_NETWORK: Could not reach server.";
+        box.classList.remove("hidden");
       }
+    }
+
+    function updateCurlSnippet() {
+      const email = (document.getElementById("emailInput")?.value || "developer@domain.com").trim();
+      const origin = window.location.origin || "https://ai-weekend-digest.onrender.com";
+      document.getElementById("curlSnippet").textContent =
+`curl -X POST "${origin}/api/preview" \\
+  -H "Content-Type: application/json" \\
+  -d '{"email": "${email}", "api_key": "AIzaSy..."}'`;
+    }
+
+    function copyCurl() {
+      navigator.clipboard.writeText(document.getElementById("curlSnippet").textContent);
+      const btn = document.getElementById("copyCurlBtn");
+      btn.textContent = "Copied!";
+      setTimeout(() => { btn.textContent = "Copy cURL"; }, 1500);
     }
   </script>
 </body>
