@@ -17,3 +17,5 @@ services:
         sync: false
       - key: CRON_SECRET
         sync: false
+      - key: DATABASE_URL
+        sync: false
